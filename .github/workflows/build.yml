@@ -1,0 +1,28 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PlatformIO
+        run: pip install platformio==6.1.18
+      - name: Prepare example settings and the ADE9000 library
+        run: |
+          cp include/secrets.example.h include/secrets.h
+          ./scripts/get-ade9000-library.sh
+      - name: Test the control logic
+        run: pio test -e native
+      - name: Build all devices
+        run: pio run -e room-sensors -e blind-controller -e appliance-relay -e power-meter

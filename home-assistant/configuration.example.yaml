@@ -1,0 +1,89 @@
+# Example Home Assistant configuration for the four devices.
+#
+# The project's original configuration was not kept. This one was written later
+# from the MQTT messages in the code and has not been tested in Home Assistant.
+# Add it to configuration.yaml and adjust it to your setup.
+
+mqtt:
+  sensor:
+    - name: "Room temperature"
+      unique_id: projeto2_temperature
+      state_topic: "home/sensors"
+      value_template: "{{ value_json.temperature | default(none) }}"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+    - name: "Room humidity"
+      unique_id: projeto2_humidity
+      state_topic: "home/sensors"
+      value_template: "{{ value_json.humidity | default(none) }}"
+      unit_of_measurement: "%"
+      device_class: humidity
+      state_class: measurement
+    - name: "Room light"
+      unique_id: projeto2_light
+      state_topic: "home/sensors"
+      value_template: "{{ value_json.luminousity | default(none) }}"
+      unit_of_measurement: "lx"
+      device_class: illuminance
+      state_class: measurement
+    - name: "Gas sensor reading"
+      unique_id: projeto2_gas
+      state_topic: "home/sensors"
+      value_template: "{{ value_json.gas_value }}"
+      state_class: measurement
+    # Repeat for phases B and C: birms, VbRMS, Bwatt, cirms, VcRMS, Cwatt
+    - name: "Phase A current"
+      unique_id: projeto2_current_a
+      state_topic: "eneida/01/power"
+      value_template: "{{ value_json.airms }}"
+      unit_of_measurement: "A"
+      device_class: current
+      state_class: measurement
+    - name: "Phase A voltage"
+      unique_id: projeto2_voltage_a
+      state_topic: "eneida/01/power"
+      value_template: "{{ value_json.VaRMS }}"
+      unit_of_measurement: "V"
+      device_class: voltage
+      state_class: measurement
+    - name: "Phase A power"
+      unique_id: projeto2_power_a
+      state_topic: "eneida/01/power"
+      value_template: "{{ value_json.Awatt }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+
+  cover:
+    - name: "Blind"
+      unique_id: projeto2_blind
+      device_class: blind
+      command_topic: "esp32/blind/set"
+      payload_open: "UP"
+      payload_close: "DOWN"
+      payload_stop: "STOP"
+      state_topic: "esp32/blind/state"
+      value_template: "{{ value_json.blind_state }}"
+      state_open: "UP"
+      state_closed: "DOWN"
+
+  switch:
+    - name: "Appliance"
+      unique_id: projeto2_appliance
+      command_topic: "esp32/appliance/set"
+      state_topic: "esp32/appliance/state"
+      value_template: "{{ value_json.appliance_state }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+
+# Closes the blind at 22:00, one of the project's original ideas.
+automation:
+  - alias: "Close the blind at night"
+    triggers:
+      - trigger: time
+        at: "22:00:00"
+    actions:
+      - action: cover.close_cover
+        target:
+          entity_id: cover.blind
