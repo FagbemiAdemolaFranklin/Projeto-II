@@ -1,4 +1,4 @@
-#define LIMIT_SWITCH_PIN D3  // GPIO5 or GPIO23
+#define LIMIT_SWITCH_PIN 32  // Same pin as the top limit switch on the blind controller
 
 void setup() {
   pinMode(LIMIT_SWITCH_PIN, INPUT_PULLUP); // Internal pull-up enabled
