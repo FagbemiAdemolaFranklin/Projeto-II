@@ -1,0 +1,11 @@
+# Passwords: copy include/secrets.example.h to include/secrets.h
+secrets.h
+
+# Downloaded by scripts/get-ade9000-library.sh
+lib/ADE9000API/
+
+# Build output and editor files
+.pio/
+build/
+.vscode/
+.DS_Store
